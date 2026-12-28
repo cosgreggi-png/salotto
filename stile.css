@@ -1,0 +1,74 @@
+/* I colori di ogni categoria. pg = pagina, ct = carta, in = testo, so = testo secondario, ac = accento, su = pulsanti, fi = filetti */
+[data-c]{--pg:#ecd5ce;--ct:#fcf5e9;--in:#38201f;--so:#76544e;--ac:#7b1f35;--su:#fff8ec;--fi:#dcb9a6}
+[data-c=arte]{--pg:#5c1328;--ct:#fbf1e2;--fi:#dfc295}
+[data-c=filosofia]{--pg:#dccdb2;--ct:#fbf6ea;--in:#33281c;--so:#6d5a43;--ac:#6b4724;--fi:#cdb68d}
+[data-c=finanza]{--pg:#0d3b2b;--ct:#e9f0df;--in:#10291f;--so:#40604f;--ac:#15583b;--su:#f1f7e8;--fi:#9dbd9b}
+[data-c=musica]{--pg:#260a12;--ct:#421320;--in:#fbeadb;--so:#dcb7ab;--ac:#ecc67c;--su:#2e0b15;--fi:#8d5a44}
+[data-c=letteratura]{--pg:#e6d5b6;--ct:#f9f0dc;--in:#2b2219;--so:#6b5942;--ac:#2f3d66;--fi:#cbb285}
+[data-c=vivere]{--pg:#b7cdc7;--ct:#fcf7ec;--in:#26332f;--so:#566a64;--ac:#365d54;--fi:#bfae7d}
+[data-c=citazioni]{--pg:#efdcd6;--fi:#d9b48f}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--pg);color:var(--in);font:20px/1.55 "EB Garamond",Garamond,Georgia,serif;overflow-x:clip;transition:background .5s;min-height:100vh}
+h1,h2,p{margin:0}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid #d9a441;outline-offset:3px}#feed:focus{outline:0}
+.script{font-family:"Pinyon Script","Snell Roundhand",cursive;font-weight:400}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;background:#3f0c1b;color:#f9e7cf;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);border-bottom:1px solid #c79a4b;transition:background .5s}
+[data-c=finanza] header{background:#082a1e}
+nav{flex:1;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;padding-inline:8px 26px;justify-content:safe center;-webkit-mask:linear-gradient(90deg,#000 calc(100% - 26px),#0000);mask:linear-gradient(90deg,#000 calc(100% - 26px),#0000)}
+nav::-webkit-scrollbar{display:none}
+nav a{flex:none;color:inherit;text-decoration:none;font-style:italic;padding:0 12px;min-height:50px;display:flex;align-items:center;border-bottom:2px solid transparent}
+nav a[aria-current]{border-color:#e2b765;color:#ffdf9c}
+#lingua{flex:none;min-width:62px;min-height:50px;font-size:17px;border-left:1px solid #c79a4b66}
+#lingua b{font-weight:600;color:#ffdf9c}#lingua span{opacity:.75}
+#eroe{position:relative;height:clamp(270px,44vh,430px);display:grid;place-items:center;overflow:hidden;background:var(--pg)}
+#eroe>img,#eroe>.gui{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#eroe:after{content:"";position:absolute;inset:55% 0 -1px;background:linear-gradient(transparent,var(--pg))}
+.cart{position:relative;z-index:1;width:min(88vw,470px);aspect-ratio:2/1;display:grid;place-content:center;text-align:center;color:#33201c}
+.cart svg{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 5px 10px #2a0a1055)}
+.cart h1,.cart p{position:relative}
+.cart h1{font-size:clamp(35px,9.5vw,50px);line-height:1.05}
+.cart p{font-style:italic;font-size:17px;color:#6d4a3f;margin-top:2px}
+[data-c=finanza] .cart h1{font:700 clamp(30px,8vw,42px)/1.1 "Playfair Display",Georgia,serif;color:#0d3b2b}[data-c=finanza] .cart p{color:#2f5a46}
+main{max-width:1000px;margin:auto;padding:14px 14px calc(56px + env(safe-area-inset-bottom));display:grid;grid-template-columns:minmax(0,1fr);gap:30px}
+article{background:var(--ct);color:var(--in);padding:9px;box-shadow:0 10px 26px #2a0a1026;animation:su .6s both}
+@keyframes su{from{opacity:0;transform:translateY(12px)}}
+.den{border:1px solid var(--fi);outline:1px solid var(--fi);outline-offset:-5px;padding:26px clamp(20px,5vw,40px) 18px}
+.cor{padding:9px;margin:0 auto 22px;background:linear-gradient(135deg,#f3dba0,#b98635 40%,#ecc97c 60%,#96671f);box-shadow:0 5px 12px #2a0a1040,inset 0 0 0 1px #82591a;width:fit-content;max-width:100%}
+.cor img{display:block;background:#fff;max-width:100%;max-height:min(56vh,480px);width:auto;height:auto;box-shadow:0 0 0 1px #6d430b}
+.cat{font-size:29px;line-height:1.1;color:var(--ac)}
+[data-c=finanza] .cat{font:500 18px/1.4 "Playfair Display",Georgia,serif}
+h2{font-weight:500;font-size:clamp(27px,6.4vw,35px);line-height:1.13;margin:4px 0 12px;text-wrap:balance;overflow-wrap:break-word}
+[data-c=finanza] h2{font-family:"Playfair Display",Georgia,serif;font-size:clamp(25px,6vw,32px)}
+.tes{max-width:36em;overflow-wrap:break-word}.tes+.tes{margin-top:.8em}
+.pie{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 16px;padding-top:14px}
+.pie a,.lnk{color:var(--ac);font-style:italic;min-height:44px;display:inline-flex;align-items:center;text-decoration:underline 1px;text-underline-offset:4px;padding:0}
+.cuore{min-width:44px;min-height:44px;margin-right:-10px;padding:0}.cuore svg{width:27px;height:27px;fill:none;stroke:var(--ac);stroke-width:1.5;display:block;margin:auto}.cuore[aria-pressed=true] svg{fill:var(--ac)}
+.fonti{font-size:15px;color:var(--so);margin-top:2px}.fonti a{color:inherit}
+.orn{display:block;width:170px;margin:2px auto 18px;color:var(--ac)}
+.solo .den{text-align:center}.solo h2{margin-top:0;font-style:italic}
+.tipo{font:italic 17px/1.2 "EB Garamond",Garamond,Georgia,serif;color:var(--so);margin-left:12px;padding-left:12px;border-left:1px solid var(--fi)}
+.riq{max-width:36em;margin:16px 0;padding:12px 16px;background:var(--su);border:1px solid var(--fi);font-size:.92em;line-height:1.5}.riq strong{font-weight:600;color:var(--ac)}
+.motto blockquote{margin:0 auto;font-style:italic;font-size:clamp(28px,7vw,40px);line-height:1.2;max-width:19em;text-wrap:balance}
+.motto .chi{font-size:31px;line-height:1.2;color:var(--ac);margin-top:16px}[data-c=finanza].motto .chi{font:500 20px "Playfair Display",Georgia,serif}
+.motto .tes{margin:14px auto 0;font-size:.95em}
+.opz{display:grid;gap:10px;margin-top:4px}
+.opz button{border:1px solid var(--fi);background:var(--su);min-height:50px;padding:10px 16px;text-align:left;line-height:1.3}
+.opz button:disabled{cursor:default;opacity:.6}.opz button.si{opacity:1;border-color:var(--ac);background:var(--ac);color:var(--ct)}
+.opz+.tes{margin-top:16px}
+.fine{text-align:center;padding:26px 12px 10px}
+.fine .script{font-size:54px;line-height:1.1}
+[data-c=arte]>main .fine,[data-c=finanza]>main .fine{color:#fbeedb;--ac:#f3d596}
+.fine p{max-width:32em;margin:6px auto 0}
+.bot{display:inline-flex;align-items:center;min-height:50px;padding:8px 28px;margin-top:20px;border:1px solid #c79a4b;outline:1px solid #c79a4b;outline-offset:-5px;background:#5a1226;color:#fdeed6;font-style:italic}
+[data-c=finanza] .bot{background:#082a1e}
+.gio{display:flex;flex-wrap:wrap;justify-content:center;gap:0 18px;margin-top:14px}
+#avviso:empty{display:none}#avviso{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom));background:#3f0c1b;color:#fdeed6;padding:10px 20px;z-index:9;border:1px solid #c79a4b;width:max-content;max-width:90vw}
+@media(max-width:500px){body{font-size:19px}}
+@media(min-width:860px){
+ .largo .den{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);column-gap:40px;align-items:center;padding:34px 40px}
+ .largo .cor{margin:0 auto}
+ main{gap:38px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
