@@ -27,9 +27,36 @@ const T = {
 // visti: storie già passate; amate: {id: quando}; ed: {giorno: [id]}; voci: titoli italiani trovati in rete
 const CHIAVE = 'salotto-2';
 const S = { lang: 'it', visti: [], amate: {}, ed: {}, voci: {}, cat: {} };
-try { Object.assign(S, JSON.parse(localStorage.getItem(CHIAVE)) || {}); } catch {}
-const salva = () => { try { localStorage.setItem(CHIAVE, JSON.stringify(S)); } catch {} };
+const leggi = () => { try { return JSON.parse(localStorage.getItem(CHIAVE)) || {}; } catch { return {}; } };
+Object.assign(S, leggi());
 const visto = new Set(S.visti);
+// I Salvati non si perdono mai: in amate ogni id ha l'ora del cuore (negativa se il cuore è stato tolto) e vince la scelta più recente.
+// Prima di scrivere si unisce sempre ciò che è già su disco, così due finestre aperte non si cancellano a vicenda.
+const amata = id => S.amate[id] > 0;
+function unisci(d) {
+  let nuovi = false;
+  for (const [id, q] of Object.entries(d?.amate || {})) if (Math.abs(q) > Math.abs(S.amate[id] || 0)) { S.amate[id] = q; nuovi = true; }
+  for (const k of ['ed', 'voci', 'cat']) S[k] = { ...d?.[k], ...S[k] };
+  for (const k of Object.keys(S.ed).sort().slice(0, -30)) delete S.ed[k];
+  for (const id of d?.visti || []) if (!visto.has(id)) { visto.add(id); S.visti.push(id); }
+  return nuovi;
+}
+const salva = () => { unisci(leggi()); try { localStorage.setItem(CHIAVE, JSON.stringify(S)); } catch {} };
+// seconda copia dei Salvati, in un altro archivio del telefono
+const archivio = new Promise((ok, no) => {
+  const r = indexedDB.open('salotto', 1);
+  r.onupgradeneeded = () => r.result.createObjectStore('copia');
+  r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error);
+});
+archivio.catch(() => {});
+async function copia() {
+  const o = (await archivio).transaction('copia', 'readwrite').objectStore('copia');
+  await new Promise((ok, no) => {
+    const r = o.get('amate');
+    r.onerror = no;
+    r.onsuccess = () => { unisci(r.result); const { amate, voci, cat } = S; o.put({ amate, voci, cat }, 'amate').onsuccess = ok; };
+  });
+}
 const segna = id => { if (!visto.has(id)) { visto.add(id); S.visti.push(id); salva(); } };
 const t = () => T[S.lang];
 const giorno = (d = new Date()) => [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-');
@@ -130,7 +157,6 @@ async function edizione() {
   ids.splice(1, 0, q1); ids.push(q2);
   if (ids.length < 7) return ids;
   S.ed[g] = ids;
-  for (const k of Object.keys(S.ed).sort().slice(0, -30)) delete S.ed[k];
   ids.forEach(segna); salva();
   return ids;
 }
@@ -156,7 +182,7 @@ function guilloche() {
 
 // ---------- schede ----------
 const cornice = (src, alt) => `<div class="cor"><img src="${esc(src)}" alt="${esc(alt)}" loading="lazy" decoding="async"></div>`;
-const pie = (id, link) => `<div class="pie">${link || '<span></span>'}<button type="button" class="cuore" data-id="${esc(id)}" aria-pressed="${!!S.amate[id]}" aria-label="${t().salva}">${CUORE}</button></div>`;
+const pie = (id, link) => `<div class="pie">${link || '<span></span>'}<button type="button" class="cuore" data-id="${esc(id)}" aria-pressed="${amata(id)}" aria-label="${t().salva}">${CUORE}</button></div>`;
 const link = (u, x) => `<a href="${esc(u)}" target="_blank" rel="noopener">${x}</a>`;
 const testa = (c, tipo) => `<p class="cat${c === 'finanza' ? '' : ' script'}">${t().nomi[c]}${tipo ? `<span class="tipo">${tipo}</span>` : ''}</p>`;
 const riquadro = (tit, x) => `<p class="riq"><strong>${tit}.</strong> ${x}</p>`;
@@ -222,7 +248,7 @@ const vicino = new IntersectionObserver(es => es.forEach(async e => {
   try { await riempi(el, el.dataset.id); }
   catch {
     if (!el.isConnected) return;
-    if (navigator.onLine && !S.amate[el.dataset.id] && el.dataset.id[0] === 'm' && (el.prove = (el.prove || 0) + 1) < 4) { el.dataset.id = scambia(el.dataset.id); vicino.observe(el); return; }
+    if (navigator.onLine && !amata(el.dataset.id) && el.dataset.id[0] === 'm' && (el.prove = (el.prove || 0) + 1) < 4) { el.dataset.id = scambia(el.dataset.id); vicino.observe(el); return; }
     const sp = spunto(el.dataset.id.slice(2));
     el.innerHTML = `<div class="den">${ORN}${sp ? `<h2>${sp[S.lang]}</h2>` : ''}<p class="tes">${t().offline}</p></div>`;
   }
@@ -264,7 +290,7 @@ async function mostra(su = true) {
   cornicePagina(v); vicino.disconnect(); passa.disconnect(); feed.innerHTML = '';
   if (su) scrollTo(0, 0);
   if (v === 'salvati') {
-    const ids = Object.keys(S.amate).filter(i => i[0] !== 'w' || catDi(i)).sort((a, b) => S.amate[b] - S.amate[a]);
+    const ids = Object.keys(S.amate).filter(amata).sort((a, b) => S.amate[b] - S.amate[a]);
     if (ids.length) return aggiungi(ids);
     feed.innerHTML = `<div class="fine"><p class="script">${x.vuoto}</p><p>${x.vuoto2}</p></div>`; return;
   }
@@ -311,8 +337,10 @@ function avvisa(m) { $('#avviso').textContent = m; clearTimeout(tempo); tempo = 
 feed.addEventListener('click', e => {
   const b = e.target.closest('.cuore'); if (!b) return;
   const id = b.dataset.id;
-  if (S.amate[id]) delete S.amate[id]; else S.amate[id] = Date.now();
-  b.setAttribute('aria-pressed', !!S.amate[id]); salva();
+  unisci(leggi());
+  S.amate[id] = amata(id) ? -Date.now() : Date.now();
+  b.setAttribute('aria-pressed', amata(id)); salva(); copia().catch(() => {});
+  navigator.storage?.persist?.().catch(() => {}); // chiede al telefono di non cancellare i dati
 });
 $('#lingua').onclick = () => {
   // cambia lingua restando sulla stessa scheda
@@ -323,12 +351,22 @@ $('#lingua').onclick = () => {
 addEventListener('hashchange', () => mostra());
 // l'app sull'iPhone resta aperta per giorni: al ritorno controlla se è un nuovo giorno
 let ultimo = giorno();
+// se i Salvati sono cambiati in un'altra finestra, o si recuperano dalla seconda copia, aggiorna la pagina
+const rilegge = () => { if (unisci(leggi()) && vista() === 'salvati') mostra(false); };
+addEventListener('storage', rilegge);
+addEventListener('pageshow', e => { if (e.persisted) rilegge(); });
 addEventListener('visibilitychange', () => {
-  if (document.hidden || giorno() === ultimo) return;
+  if (document.hidden) return;
+  rilegge();
+  if (giorno() === ultimo) return;
   ultimo = giorno();
   if (navigator.onLine) location.reload(); // prende anche gli eventuali aggiornamenti dell'app
   else { liste.extra = []; if (vista() === 'oggi') mostra(); }
 });
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
 mostra();
+{
+  const prima = JSON.stringify(S.amate);
+  copia().then(() => { if (JSON.stringify(S.amate) !== prima) { salva(); if (vista() === 'salvati') mostra(false); } }).catch(() => {});
+}
 }

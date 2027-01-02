@@ -1,5 +1,5 @@
 // Permette di aprire l'app anche senza rete: tiene una copia dei file e delle ultime cose viste.
-const APP = 'salotto-app-2', IMG = 'salotto-img-1';
+const APP = 'salotto-app-3', IMG = 'salotto-img-1';
 const FILE = ['./', 'index.html', 'stile.css', 'app.js', 'contenuti.js', 'spunti.js', 'quadri.js', 'basi.js', 'denaro.js', 'citazioni.js', 'manifest.webmanifest', 'img/icona-180.png', ...['oggi', 'arte', 'filosofia', 'musica', 'letteratura', 'vivere', 'citazioni'].map(x => `img/${x}.jpg`)];
 self.addEventListener('install', e => e.waitUntil(caches.open(APP).then(c => c.addAll(FILE)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('salotto-') && x !== APP && x !== IMG).map(x => caches.delete(x)))).then(() => self.clients.claim())));
